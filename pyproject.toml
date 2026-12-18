@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "WaveScrub"
-version = "1.0.0"
+version = "1.0.1"
 description = "Small, fast, CLI-first audio cleanup and editing engine for podcast, dialogue, and recording cleanup."
 readme = "README.md"
 requires-python = ">=3.10"
