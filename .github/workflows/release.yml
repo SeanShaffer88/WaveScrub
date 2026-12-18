@@ -31,7 +31,7 @@ jobs:
           curl --fail --silent --show-error --location \
             https://raw.githubusercontent.com/SeanShaffer88/aitools/b77183b4e9245ca075ab6d414a9b3558766f068a/workflow_tools/release_changelog/release_changelog.py \
             --output "$checker"
-          echo "deda8be1a9e438704ad55fad27a563007dcfeeb0dd2781a1b0db9c6ebdde8459  $checker" | sha256sum -c -
+          echo "b66ffa2d8ac095dbdaff79ccaa6da4168d5434b87f4841ab5842fdf25e8013b3  $checker" | sha256sum -c -
           python "$checker" "$version" --extract "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Run tests and build distributions
