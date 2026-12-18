@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "WaveScrub"
+version = "1.0.0"
+description = "Small, fast, CLI-first audio cleanup and editing engine for podcast, dialogue, and recording cleanup."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sean Shaffer" }]
+dependencies = [
+    "numpy",
+    "soundfile",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+wavescrub = "wavescrub.cli:entry"
+
+[tool.setuptools.packages.find]
+include = ["wavescrub*"]
