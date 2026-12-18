@@ -29,9 +29,9 @@ jobs:
           fi
           checker="$RUNNER_TEMP/release_changelog.py"
           curl --fail --silent --show-error --location \
-            https://raw.githubusercontent.com/SeanShaffer88/aitools/34e6e0aed7d7a1dae6e5d0dd5e37b06343a448dc/workflow_tools/release_changelog/release_changelog.py \
+            https://raw.githubusercontent.com/SeanShaffer88/aitools/b77183b4e9245ca075ab6d414a9b3558766f068a/workflow_tools/release_changelog/release_changelog.py \
             --output "$checker"
-          echo "dff8cb41c91f8d029023e3dd102b0f46f6a1ae1d2e45e8d1c55f531a556a5a03  $checker" | sha256sum -c -
+          echo "deda8be1a9e438704ad55fad27a563007dcfeeb0dd2781a1b0db9c6ebdde8459  $checker" | sha256sum -c -
           python "$checker" "$version" --extract "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Run tests and build distributions
