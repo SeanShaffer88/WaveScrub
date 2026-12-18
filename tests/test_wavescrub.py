@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 
@@ -307,3 +308,52 @@ def test_module_entry_point(tmp_path):
     )
     assert result.returncode == 0
     assert json.loads(result.stdout)["frames"] == int(0.5 * SR)
+
+
+def test_convert_refuses_same_file_alias(tmp_path, capsys):
+    src = tmp_path / "source.wav"
+    alias = tmp_path / "second-name.wav"
+    write(src, tone(0.5))
+    try:
+        os.link(src, alias)
+    except OSError as exc:
+        pytest.skip(f"hard links not available: {exc}")
+    before = src.read_bytes()
+    assert main(["convert", str(src), str(alias), "--format", "flac"]) == 1
+    assert "output path must differ" in capsys.readouterr().err
+    assert src.read_bytes() == alias.read_bytes() == before
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows path comparison")
+def test_trim_refuses_input_with_different_case(tmp_path, capsys):
+    src = tmp_path / "Take.wav"
+    write(src, tone(0.5))
+    alias = src.with_name("take.wav")
+    if not alias.exists():
+        pytest.skip("directory uses case-sensitive paths")
+    before = src.read_bytes()
+    assert main(["trim", str(src), str(alias), "--start", "0.1"]) == 1
+    assert "output path must differ" in capsys.readouterr().err
+    assert src.read_bytes() == before
+
+
+def test_encoder_failure_keeps_existing_output(tmp_path, capsys, monkeypatch):
+    src = tmp_path / "source.wav"
+    out = tmp_path / "output.wav"
+    write(src, tone(0.5))
+    write(out, tone(0.2))
+    before = out.read_bytes()
+
+    def fail_after_write(path, *_args, **_kwargs):
+        with open(path, "wb") as stream:
+            stream.write(b"incomplete")
+        raise OSError("simulated encoder failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(sf, "write", fail_after_write)
+        assert main(["trim", str(src), str(out), "--start", "0.1"]) == 1
+    assert "cannot write" in capsys.readouterr().err
+    assert out.read_bytes() == before
+    assert not list(tmp_path.glob(".wavescrub-*"))
+    assert main(["trim", str(src), str(out), "--start", "0.1"]) == 0
+    assert duration(out) == pytest.approx(0.4)

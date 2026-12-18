@@ -15,7 +15,8 @@
 -
 
 ### Fixed
--
+- Refuse to save over the source through a different name for the same file.
+- Keep an existing destination unchanged if the audio encoder fails.
 
 ### Security
 -

@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import math
 import os
+import tempfile
+from contextlib import suppress
+from pathlib import Path
 
 import numpy as np
 import soundfile as sf
@@ -27,21 +30,49 @@ def save(
     data: np.ndarray,
     samplerate: int,
     fmt: str | None = None,
+    *,
+    source: str,
 ) -> None:
     """Write samples to path, clipped to [-1, 1]. Format inferred if not given."""
     clipped = np.clip(np.asarray(data, dtype=np.float64), -1.0, 1.0)
+    output = Path(path)
+    temp_path = None
     try:
-        sf.write(path, clipped, samplerate, format=fmt)
-    except (RuntimeError, OSError) as exc:
+        check_paths(source, path)
+        fd, temp_path = tempfile.mkstemp(
+            dir=output.parent, prefix=".wavescrub-", suffix=output.suffix,
+        )
+        os.close(fd)
+        sf.write(temp_path, clipped, samplerate, format=fmt)
+        check_paths(source, path)
+        os.replace(temp_path, output)
+    except (RuntimeError, OSError, ValueError) as exc:
         raise WaveScrubError(f"cannot write {path}: {exc}") from exc
+    finally:
+        if temp_path is not None:
+            with suppress(OSError):
+                os.unlink(temp_path)
 
 
 def check_paths(input_path: str, output_path: str) -> None:
-    """Refuse in-place edits: the output path must differ from the input."""
-    if os.path.abspath(input_path) == os.path.abspath(output_path):
-        raise WaveScrubError(
-            "output path must differ from input path (WaveScrub never edits in place)"
-        )
+    """Refuse in-place edits, including alternate names for the input."""
+    src, out = Path(input_path), Path(output_path)
+    try:
+        same = src.resolve() == out.resolve()
+        if not same:
+            try:
+                same = src.samefile(out)
+            except FileNotFoundError:
+                pass
+        if same:
+            raise WaveScrubError(
+                "output path must differ from input path "
+                "(WaveScrub never edits in place)"
+            )
+        if out.is_symlink():
+            raise WaveScrubError(f"output must not be a symbolic link: {out}")
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise WaveScrubError(f"cannot check output path {out}: {exc}") from exc
 
 
 def to_db(value: float) -> float:

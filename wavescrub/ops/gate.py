@@ -53,4 +53,4 @@ def run(
     ramp_frames = max(1, int(round(RAMP_SECONDS * samplerate)))
     gain = _apply_ramps(gain, ramp_frames)
 
-    save(output_path, data * gain[:, None], samplerate)
+    save(output_path, data * gain[:, None], samplerate, source=input_path)

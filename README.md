@@ -22,7 +22,9 @@ This provides the `wavescrub` command (also runnable as `python -m wavescrub`).
 
 Every command takes `INPUT OUTPUT`, and the output is always a separate
 path: WaveScrub never edits a file in place. Add `--quiet` before the
-subcommand to suppress the success line.
+subcommand to suppress the success line. Alternate paths to the same
+file are refused. A distinct existing output is replaced only after
+encoding succeeds.
 
 ### trim — cut by time, or trim silence
 
