@@ -58,7 +58,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  stage-release:
     if: github.ref_type == 'tag'
     needs: package
     runs-on: ubuntu-latest
@@ -69,12 +69,12 @@ jobs:
         with:
           name: wavescrub-release
           path: release
-      - name: Publish GitHub release
+      - name: Create a draft GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
             release/WaveScrub-v*.zip release/*.whl release/*.tar.gz \
-            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
             --title "$GITHUB_REF_NAME" \
             --notes-file release/release-notes.md
