@@ -20,7 +20,7 @@ def run(
     data, samplerate = load(input_path)
     total = data.shape[0]
     if total == 0:
-        save(output_path, data, samplerate)
+        save(output_path, data, samplerate, source=input_path)
         return
 
     silent = frame_levels(data) <= from_db(threshold_db)
@@ -38,4 +38,4 @@ def run(
             if cut_end > cut_start:
                 keep[cut_start:cut_end] = False
 
-    save(output_path, data[keep], samplerate)
+    save(output_path, data[keep], samplerate, source=input_path)

@@ -32,4 +32,4 @@ def run(
         if ext in FORMATS:
             fmt = FORMATS[ext]
 
-    save(output_path, data, rate, fmt=fmt)
+    save(output_path, data, rate, fmt=fmt, source=input_path)

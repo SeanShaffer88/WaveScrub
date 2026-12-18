@@ -39,4 +39,4 @@ def run(
             raise WaveScrubError("empty trim range: start is not before end")
         data = data[first:last]
 
-    save(output_path, data, samplerate)
+    save(output_path, data, samplerate, source=input_path)

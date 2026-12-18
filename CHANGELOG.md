@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
 ### Added
 -
 
@@ -15,7 +17,8 @@
 -
 
 ### Fixed
--
+- Refuse to save over the source through a different name for the same file.
+- Keep an existing destination unchanged if the audio encoder fails.
 
 ### Security
 -

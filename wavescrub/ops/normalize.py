@@ -27,4 +27,4 @@ def run(
         raise WaveScrubError("audio is silent; nothing to normalize")
 
     gain = from_db(target_db - to_db(current))
-    save(output_path, data * gain, samplerate)
+    save(output_path, data * gain, samplerate, source=input_path)

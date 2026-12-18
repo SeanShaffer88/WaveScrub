@@ -29,4 +29,4 @@ def run(
     if n_out > 0:
         data[frames - n_out :] *= np.linspace(1.0, 0.0, n_out)[:, None]
 
-    save(output_path, data, samplerate)
+    save(output_path, data, samplerate, source=input_path)
